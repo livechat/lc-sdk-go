@@ -282,10 +282,11 @@ type updateCompanyDetailsRequest struct {
 }
 
 type createCannedResponseRequest struct {
-	Text      string   `json:"text"`
-	Tags      []string `json:"tags,omitempty"`
-	GroupID   int32    `json:"group_id"`
-	IsPrivate bool     `json:"is_private"`
+	Text       string   `json:"text"`
+	Tags       []string `json:"tags,omitempty"`
+	GroupID    int32    `json:"group_id"`
+	IsPrivate  bool     `json:"is_private"`
+	Formatting string   `json:"formatting,omitempty"`
 }
 
 type createCannedResponseResponse struct {
