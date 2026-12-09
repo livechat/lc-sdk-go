@@ -1907,7 +1907,7 @@ func TestCreateCannedResponseShouldReturnDataReceivedFromConfAPI(t *testing.T) {
 		t.Error("API creation failed")
 	}
 
-	id, rErr := api.CreateCannedResponse("text", []string{"tag"}, 0, false)
+	id, rErr := api.CreateCannedResponse("text", []string{"tag"}, 0, false, "markdown")
 	if rErr != nil {
 		t.Errorf("CreateCannedResponse failed: %v", rErr)
 	}
@@ -1915,7 +1915,7 @@ func TestCreateCannedResponseShouldReturnDataReceivedFromConfAPI(t *testing.T) {
 		t.Errorf("Invalid response id: %v", id)
 	}
 
-	validateRequestBody(t, `{"text":"text","tags":["tag"],"group_id":0,"is_private":false}`, serverMock.LastRequest.Body)
+	validateRequestBody(t, `{"text":"text","tags":["tag"],"group_id":0,"is_private":false,"formatting":"markdown"}`, serverMock.LastRequest.Body)
 }
 
 func TestDeleteCannedResponseShouldReturnDataReceivedFromConfAPI(t *testing.T) {

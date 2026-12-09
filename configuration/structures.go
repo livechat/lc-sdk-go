@@ -417,22 +417,24 @@ type CompanyDetails struct {
 }
 
 type CannedResponse struct {
-	ID        int64    `json:"id"`
-	Text      string   `json:"text"`
-	Tags      []string `json:"tags,omitempty"`
-	GroupID   int32    `json:"group_id"`
-	CreatedAt string   `json:"created_at"`
-	UpdatedAt string   `json:"updated_at"`
-	AuthorID  string   `json:"author_id"`
-	IsPrivate bool     `json:"is_private"`
+	ID         int64    `json:"id"`
+	Text       string   `json:"text"`
+	Tags       []string `json:"tags,omitempty"`
+	GroupID    int32    `json:"group_id"`
+	CreatedAt  string   `json:"created_at"`
+	UpdatedAt  string   `json:"updated_at"`
+	AuthorID   string   `json:"author_id"`
+	IsPrivate  bool     `json:"is_private"`
+	Formatting string   `json:"formatting,omitempty"`
 }
 
 type UpdateCannedResponseRequestOptions struct {
-	ID        int64    `json:"id"`
-	Text      *string  `json:"text,omitempty"`
-	Tags      []string `json:"tags,omitempty"`
-	GroupID   *int32   `json:"group_id,omitempty"`
-	IsPrivate *bool    `json:"is_private,omitempty"`
+	ID         int64    `json:"id"`
+	Text       *string  `json:"text,omitempty"`
+	Tags       []string `json:"tags,omitempty"`
+	GroupID    *int32   `json:"group_id,omitempty"`
+	IsPrivate  *bool    `json:"is_private,omitempty"`
+	Formatting *string  `json:"formatting,omitempty"`
 }
 
 type ListCannedResponsesRequestOptions struct {
