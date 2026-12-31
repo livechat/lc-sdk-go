@@ -125,23 +125,14 @@ var mockedResponses = map[string]string{
 							}
 						]
 					},
-					"statistics": {
-						"chats_count": 1,
-						"threads_count": 3,
-						"visits_count": 6,
-						"page_views_count": 2,
-						"greetings_converted_count": 2,
-						"greetings_accepted_count": 1,
-						"tickets_count": 10,
-						"tickets_inbox_count": 1,
-						"tickets_archive_count": 2,
-						"tickets_spam_count": 3,
-						"tickets_trash_count": 4,
-						"orders_count": 2,
-						"last_visit_started_at": "2020-05-12T11:32:03.497479Z"
-					},
 					"agent_last_event_created_at": "2020-05-12T11:42:47.393002Z",
-					"customer_last_event_created_at": "2020-05-12T12:31:46.463000Z"
+					"customer_last_event_created_at": "2020-05-12T12:31:46.463000Z",
+					"phone_number": "+48123123123",
+					"group_ids": [0, 2],
+					"state": "chatting",
+					"greeting_id": 7,
+					"email_verified": true,
+					"relationship_level": "vip"
 				},
 				{
 					"id": "smith@example.com",
@@ -240,9 +231,10 @@ var mockedResponses = map[string]string{
 		  "type": "customer",
 		  "present": true,
 		  "created_at": "2019-12-17T08:53:20.693553+01:00",
-		  "statistics": {
-			"chats_count": 1
-		  },
+		  "phone_number": "+48123123123",
+		  "group_ids": [0, 2],
+		  "state": "chatting",
+		  "relationship_level": "vip",
 		  "agent_last_event_created_at": "2019-12-17T09:04:05.239000+01:00"
 		}, {
 		  "id": "smith@example.com",
@@ -703,6 +695,25 @@ func TestListChatsShouldReturnDataReceivedFromAgentAPI(t *testing.T) {
 	if chats[0].IsFollowed {
 		t.Error("Chat is followed should be false")
 	}
+	customer := chats[0].Users[0].ChatCustomer()
+	if customer == nil {
+		t.Fatal("Chat user conversion to chat customer failed")
+	}
+	if customer.ID != "b7eff798-f8df-4364-8059-649c35c9ed0c" || customer.PhoneNumber != "+48123123123" {
+		t.Errorf("Invalid chat customer. Got: %v, phone: %v", customer.ID, customer.PhoneNumber)
+	}
+	if customer.State != "chatting" || customer.GreetingID != 7 || customer.RelationshipLevel != "vip" || !customer.EmailVerified {
+		t.Errorf("Invalid chat customer fields: %+v", customer)
+	}
+	if len(customer.GroupIDs) != 2 || customer.GroupIDs[1] != 2 {
+		t.Errorf("Invalid chat customer group ids: %v", customer.GroupIDs)
+	}
+	if customer.Visit.IP != "<customer_ip>" {
+		t.Errorf("Invalid chat customer visit ip: %v", customer.Visit.IP)
+	}
+	if chats[0].Users[1].ChatCustomer() != nil {
+		t.Error("Agent user should not convert to chat customer")
+	}
 	if chats[0].LastThreadInfo.ID != "K600PKZON8" {
 		t.Errorf("Invalid last thread id. Got: %v, expected: %v", chats[0].LastThreadInfo.ID, "K600PKZON8")
 	}
@@ -753,6 +764,23 @@ func TestGetChatShouldReturnDataReceivedFromAgentAPI(t *testing.T) {
 	}
 	if chat.Thread.Summary.Status != "ok" {
 		t.Errorf("Invalid summary status '%v'", chat.Thread.Summary.Status)
+	}
+
+	customer := chat.Customers["b7eff798-f8df-4364-8059-649c35c9ed0c"]
+	if customer == nil {
+		t.Fatalf("Chat customer not found: %v", chat.Customers)
+	}
+	if customer.PhoneNumber != "+48123123123" || customer.State != "chatting" || customer.RelationshipLevel != "vip" {
+		t.Errorf("Invalid chat customer fields: %+v", customer)
+	}
+	if len(customer.GroupIDs) != 2 {
+		t.Errorf("Invalid chat customer group ids: %v", customer.GroupIDs)
+	}
+	if customer.AgentLastEventCreatedAt.IsZero() {
+		t.Error("Chat customer agent_last_event_created_at should be parsed")
+	}
+	if len(chat.Users()) != 2 {
+		t.Errorf("Invalid chat users count: %d", len(chat.Users()))
 	}
 }
 

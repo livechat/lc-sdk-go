@@ -63,7 +63,7 @@ type TransferChatOptions struct {
 
 // User represents base of both Customer and Agent
 //
-// To get specific user type's structure, call Agent() or Customer() (based on Type value).
+// To get specific user type's structure, call Agent(), Customer() or ChatCustomer() (based on Type value).
 type User struct {
 	ID             string    `json:"id"`
 	Type           string    `json:"type"`
@@ -98,6 +98,7 @@ type userSpecific struct {
 	Omnichannel                json.RawMessage `json:"omnichannel,omitempty"`
 	Address                    json.RawMessage `json:"address,omitempty"`
 	CustomerProperties         json.RawMessage `json:"customer_properties,omitempty"`
+	RelationshipLevel          json.RawMessage `json:"relationship_level,omitempty"`
 }
 
 // Agent function converts User object to Agent object if User's Type is "agent".
@@ -190,6 +191,52 @@ func (u *User) Customer() *Customer {
 	return &c
 }
 
+// ChatCustomer function converts User object to ChatCustomer object if User's Type is "customer".
+// Use it for users returned inside chats. For the Customer returned by GetCustomer use Customer().
+// If Type is different or User is malformed, then it returns nil.
+func (u *User) ChatCustomer() *ChatCustomer {
+	if u.Type != "customer" {
+		return nil
+	}
+	var c ChatCustomer
+
+	c.User = u
+	if err := internal.UnmarshalOptionalRawField(u.PhoneNumber, &c.PhoneNumber); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.Visit, &c.Visit); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.SessionFields, &c.SessionFields); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.AgentLastEventCreatedAt, &c.AgentLastEventCreatedAt); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.CustomerLastEventCreatedAt, &c.CustomerLastEventCreatedAt); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.CreatedAt, &c.CreatedAt); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.EmailVerified, &c.EmailVerified); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.GroupIDs, &c.GroupIDs); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.State, &c.State); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.GreetingID, &c.GreetingID); err != nil {
+		return nil
+	}
+	if err := internal.UnmarshalOptionalRawField(u.RelationshipLevel, &c.RelationshipLevel); err != nil {
+		return nil
+	}
+	return &c
+}
+
 // FocusInterval represents a time interval during which a page tab was focused.
 type FocusInterval struct {
 	StartedAt string `json:"started_at"`
@@ -239,7 +286,7 @@ type Chat struct {
 	Threads    []Thread   `json:"threads,omitempty"`
 	IsFollowed bool       `json:"is_followed,omitempty"`
 	Agents     map[string]*Agent
-	Customers  map[string]*Customer
+	Customers  map[string]*ChatCustomer
 }
 
 // Users function returns combined list of Chat's Agents and Customers.
@@ -273,7 +320,7 @@ func (c *Chat) UnmarshalJSON(data []byte) error {
 
 	*c = (Chat)(*cs.ChatAlias)
 	c.Agents = make(map[string]*Agent)
-	c.Customers = make(map[string]*Customer)
+	c.Customers = make(map[string]*ChatCustomer)
 	for _, u := range cs.Users {
 		if err := json.Unmarshal(u, &t); err != nil {
 			return err
@@ -286,7 +333,7 @@ func (c *Chat) UnmarshalJSON(data []byte) error {
 			}
 			c.Agents[a.ID] = &a
 		case "customer":
-			var cu Customer
+			var cu ChatCustomer
 			if err := json.Unmarshal(u, &cu); err != nil {
 				return err
 			}
@@ -339,6 +386,23 @@ type Agent struct {
 	*User
 	RoutingStatus string `json:"routing_status,omitempty"`
 	Visibility    string `json:"visibility,omitempty"`
+}
+
+// ChatCustomer represents LiveChat customer returned inside a chat's users.
+// It is a smaller version of Customer.
+type ChatCustomer struct {
+	*User
+	PhoneNumber                string              `json:"phone_number,omitempty"`
+	Visit                      Visit               `json:"visit"`
+	SessionFields              []map[string]string `json:"session_fields,omitempty"`
+	AgentLastEventCreatedAt    time.Time           `json:"agent_last_event_created_at"`
+	CustomerLastEventCreatedAt time.Time           `json:"customer_last_event_created_at"`
+	CreatedAt                  time.Time           `json:"created_at"`
+	EmailVerified              bool                `json:"email_verified"`
+	GroupIDs                   []int               `json:"group_ids,omitempty"`
+	State                      string              `json:"state,omitempty"`
+	GreetingID                 int                 `json:"greeting_id,omitempty"`
+	RelationshipLevel          string              `json:"relationship_level,omitempty"`
 }
 
 // Customer represents LiveChat customer.
